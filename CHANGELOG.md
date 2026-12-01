@@ -1,6 +1,17 @@
 # Changelog
 
-## Unreleased
+## 0.17.0 (2026-12-01)
+
+### Added
+
+- `tracepanel-micronaut`, for Micronaut 4.10 and 5: each request, SQL and
+  transactions, calls through its HTTP clients, logs, errors and the console.
+
+### Changed
+
+- Runs `tracepanel-agent` 0.17.0: a trace's DB, Cache and HTTP tabs show
+  share bars, totals and a section per call, and an N+1's time is its time
+  on the clock everywhere. The request list loads fast on a big store.
 
 ### Fixed
 
@@ -8,13 +19,6 @@
   files: the SDK no longer removes them when its hello fails, so apps reach it.
 - The console under `/__tracepanel__/` no longer answers a bare 502: a 503
   says why there is no console and what to do, as a page that reloads itself.
-
-## 0.16.1 (2026-11-19)
-
-### Added
-
-- `tracepanel-micronaut`, for Micronaut 4.10 and 5: each request, SQL and
-  transactions, calls through its HTTP clients, logs, errors and the console.
 
 ## 0.16.0 (2026-11-10)
 
