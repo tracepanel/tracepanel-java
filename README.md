@@ -369,9 +369,10 @@ Every profile has the garbage collector's runs: how many, their pauses in
 all, and each pause on the trace's clock, to the millisecond.
 
 The SDK downloads its agent the first time, checks its checksum and keeps it
-in `~/.cache/tracepanel/`. It comes from Maven Central, or from the mirror in
-`~/.m2/settings.xml`, through `HTTPS_PROXY` or the JVM's proxy. Without a
-network it runs `tracepanel-agent` from the `PATH`. Mirrors and proxies are
+in `~/.cache/tracepanel/`. It comes from npm, or from the registry in
+`TRACEPANEL_NPM_REGISTRY` (a private one with its login in the URL), through
+`HTTPS_PROXY` or the JVM's proxy. Without a network it runs
+`tracepanel-agent` from the `PATH`. Mirrors and proxies are
 in [Installation](https://tracepanel.dev/docs/java/installation#behind-a-mirror-or-a-proxy).
 
 The console answers this machine only. `TRACEPANEL_CONSOLE_REMOTE=1` lets
@@ -391,8 +392,7 @@ The same environment variables as the other Tracepanel SDKs:
 | `TRACEPANEL_AGENT_BIN` | the one the SDK downloads | the agent to start, such as a build of your own |
 | `TRACEPANEL_AGENT` | `auto` | an agent elsewhere (`tcp:host:port`), never started |
 | `TRACEPANEL_CACHE_DIR` | `~/.cache/tracepanel` | where the downloaded agent is kept |
-| `TRACEPANEL_MAVEN_REPOSITORY` | the mirror in `~/.m2/settings.xml`, else Maven Central | the Maven repository the agent is downloaded from |
-| `TRACEPANEL_NPM_REGISTRY` | npm's `registry` setting, else `https://registry.npmjs.org/` | the npm registry the agent is downloaded from, when the Maven repository has none |
+| `TRACEPANEL_NPM_REGISTRY` | npm's `registry` setting, else `https://registry.npmjs.org/` | the npm registry the agent is downloaded from, a login in its URL (`https://user:token@npm.corp.example/`) |
 | `HTTPS_PROXY`, `NO_PROXY` | the JVM's proxy | the proxy for the agent's download, and the hosts it skips |
 | `TRACEPANEL_CONSOLE_REMOTE` | off | `1` lets other machines open the console |
 | `TRACEPANEL_CAPTURE_REQUEST` | on | `0` leaves a request's headers, query, cookies, body and session out |
