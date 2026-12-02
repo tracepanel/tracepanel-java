@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- The agent is downloaded from npm (or `TRACEPANEL_NPM_REGISTRY`, which now
+  takes a login in its URL) only; `TRACEPANEL_MAVEN_REPOSITORY` is gone.
+
 ## 0.17.0 (2026-12-01)
 
 ### Added

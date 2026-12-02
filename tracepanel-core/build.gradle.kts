@@ -36,7 +36,7 @@ dependencies {
 }
 
 
-// The agent's platforms, as its npm packages and its classifiers on Maven Central name them.
+// The agent's platforms, as its npm packages name them.
 val platforms = listOf(
     "darwin-arm64", "darwin-x64",
     "linux-x64-gnu", "linux-arm64-gnu", "linux-ia32-gnu", "linux-ppc64-gnu", "linux-s390x-gnu", "linux-riscv64-gnu",
@@ -44,9 +44,8 @@ val platforms = listOf(
     "win32-x64", "win32-ia32", "win32-arm64",
 )
 
-// Run when agentVersion changes: the SHA-512 of each platform's binary, kept in the source. It is the binary's, not a
-// package's, so it holds wherever the SDK downloads it from: Maven Central, a mirror, or npm. Read here from npm, whose
-// packages hold the same binaries.
+// Run when agentVersion changes: the SHA-512 of each platform's binary in its npm package, kept in the source. It is
+// the binary's, not the tarball's, so it holds for any mirror of npm the SDK downloads it from.
 tasks.register("agentIntegrity") {
     description = "Writes the agent version's binary checksums into agent.properties."
     val version = project.property("agentVersion") as String
