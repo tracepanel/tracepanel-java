@@ -49,6 +49,8 @@ public final class Sender {
     // Whether the connection's hello said the app can EXPLAIN: once it has a database, it connects again to say so.
     private boolean saidExplain;
     private long retryAt;
+    // The agents' refusals said already: each once, not at every retry.
+    private final Set<String> refusals = new CopyOnWriteArraySet<>();
 
     /** A connection to the agent; `gone` once the agent closed it (its reader saw the end). */
     private record Connection(AutoCloseable channel, DataOutputStream out, AtomicBoolean gone) {}
@@ -251,12 +253,15 @@ public final class Sender {
             List<String> capabilities = capabilities(config, sends, databases);
             if (!capabilities.isEmpty()) hello.put("capabilities", capabilities);
             if (databases) hello.put("console", List.of("explain"));
+            // An agent on another machine asks for its token (an older one ignores it); one on this machine, for none.
+            String token = agent.token();
+            if (token != null) hello.put("token", token);
             out.write((Json.write(hello) + "\n").getBytes(StandardCharsets.UTF_8));
             out.flush();
             String reply = line(in);
             if (channel instanceof Socket socket) socket.setSoTimeout(0);
             if (reply == null || !reply.replace(" ", "").contains("\"ok\":true")) {
-                Agent.warn("the agent refused: " + reply);
+                refused(address, reply);
                 channel.close();
                 return null;
             }
@@ -269,6 +274,18 @@ public final class Sender {
         } catch (Exception e) {
             return null;
         }
+    }
+
+    /** The agent's refusal of the hello, said once for each reason: it is tried again every RETRY_AFTER_MS. */
+    private void refused(String address, String reply) {
+        String why = reply == null ? "it closed the connection without an answer" : reply;
+        try {
+            if (Json.read(reply) instanceof Map<?, ?> answer && answer.get("error") instanceof String error) why = error;
+        } catch (RuntimeException e) {
+            // Not JSON (or no answer): said as it came.
+        }
+        String message = "the agent at " + address + " refused the traces: " + why;
+        if (refusals.add(message)) Agent.warn(message);
     }
 
     /**

@@ -1,5 +1,6 @@
 package dev.tracepanel.junit;
 
+import dev.tracepanel.core.Agent;
 import dev.tracepanel.core.Config;
 import dev.tracepanel.core.Trace;
 import dev.tracepanel.core.Tracepanel;
@@ -74,12 +75,12 @@ final class Session implements Tracepanel.Tests {
     private static String agentConsole(Tracepanel tracepanel) {
         if ("off".equals(System.getenv("TRACEPANEL_AGENT"))) return null;
         String url = tracepanel.agent().console();
-        if (AgentConsole.answers(url)) return url;
+        if (AgentConsole.answers(url, tracepanel.agent().token())) return url;
         // None answers at the address the project's agent left (it exited, or was killed): a new one starts.
         if (!tracepanel.agent().ensure(true)) return null;
         for (int tries = 0; tries < 40; tries++) {
             url = tracepanel.agent().console();
-            if (AgentConsole.answers(url)) return url;
+            if (AgentConsole.answers(url, tracepanel.agent().token())) return url;
             try {
                 Thread.sleep(50);
             } catch (InterruptedException e) {
@@ -100,8 +101,9 @@ final class Session implements Tracepanel.Tests {
     /** The agent's console as it is now (an agent started anew listens on a new port), or null without an agent. */
     AgentConsole console() {
         if (!agent) return null;
-        String url = tracepanel().agent().console();
-        return url == null ? null : new AgentConsole(url);
+        Agent agent = tracepanel().agent();
+        String url = agent.console();
+        return url == null ? null : new AgentConsole(url, agent.token());
     }
 
     void started(TestTrace test) {

@@ -30,6 +30,7 @@ public final class Agent {
     private final Path store;
     private final Map<String, String> env;
     private final AgentDownload download;
+    private final String token;
     private long failedAt = Long.MIN_VALUE / 2;
     /** The last start found no binary: what the console's page says then. */
     private volatile boolean noBinary;
@@ -38,6 +39,7 @@ public final class Agent {
         this.store = store;
         this.env = env;
         this.download = new AgentDownload(env);
+        this.token = token(env, store);
     }
 
     /**
@@ -65,6 +67,26 @@ public final class Agent {
         if (named != null && !named.isBlank()) return named.endsWith("/") ? named : named + "/";
         String found = read("console.addr");
         return found.isEmpty() ? null : found;
+    }
+
+    /**
+     * What the agent asks of a caller from another machine (an app in a container): TRACEPANEL_AGENT_TOKEN, else the
+     * store's agent.token (a store mounted into the container); null when neither has one. An agent on this machine
+     * asks for none.
+     */
+    public String token() {
+        return token;
+    }
+
+    private static String token(Map<String, String> env, Path store) {
+        String named = env.get("TRACEPANEL_AGENT_TOKEN");
+        if (named != null && !named.isBlank()) return named.trim();
+        try {
+            String found = Files.readString(store.resolve("agent.token"), StandardCharsets.UTF_8).trim();
+            return found.isEmpty() ? null : found;
+        } catch (IOException | RuntimeException e) {
+            return null;
+        }
     }
 
     private boolean autoStart() {
