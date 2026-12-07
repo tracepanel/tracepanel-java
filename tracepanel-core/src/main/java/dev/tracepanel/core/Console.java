@@ -96,12 +96,12 @@ public final class Console {
         if (base == null && agent.ensure(false)) base = agent.console();
         if (base == null) return unavailable(agent.noConsole(), accept);
         try {
-            return fetch(base + path, method, contentType, body, tracepanel.config().service(), timeout);
+            return fetch(base + path, method, contentType, body, tracepanel.config().service(), agent.token(), timeout);
         } catch (IOException e) {
             // The agent at the address left there exited: a new one, and the request once more.
             if (agent.ensure(true) && (base = agent.console()) != null) {
                 try {
-                    return fetch(base + path, method, contentType, body, tracepanel.config().service(), timeout);
+                    return fetch(base + path, method, contentType, body, tracepanel.config().service(), agent.token(), timeout);
                 } catch (IOException again) {
                     return unavailable(agent.noConsole(), accept);
                 }
@@ -165,13 +165,15 @@ public final class Console {
 
     /**
      * The agent's answer; `service` says which app's console asked, so the agent offers it what the app answers here
-     * (EXPLAIN).
+     * (EXPLAIN). The agent's token, when known, is what an agent on another machine asks of it; the browser's own
+     * Authorization and cookies are never sent on.
      */
-    private static Answer fetch(String url, String method, String contentType, byte[] body, String service, int timeout)
+    private static Answer fetch(String url, String method, String contentType, byte[] body, String service, String token, int timeout)
             throws IOException {
         HttpURLConnection connection = (HttpURLConnection) URI.create(url).toURL().openConnection();
         connection.setRequestMethod(method);
         connection.setRequestProperty("Tracepanel-Console", service);
+        if (token != null) connection.setRequestProperty("Authorization", "Bearer " + token);
         connection.setConnectTimeout(TIMEOUT_MS);
         connection.setReadTimeout(timeout);
         if (body != null && body.length > 0) {

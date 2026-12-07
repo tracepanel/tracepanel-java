@@ -380,6 +380,22 @@ other machines open it, as an app in a container needs.
 
 Add `.tracepanel/` to your `.gitignore`: it holds the project's traces.
 
+### App in a container
+
+Run the agent on the host with `--listen tcp:0.0.0.0:7701 --serve
+0.0.0.0:7702`: it then asks every caller from another machine for its
+token, which it keeps in `.tracepanel/agent.token`. Pass the token to the
+container from the host's environment, never in the image:
+
+```yaml
+environment:
+  TRACEPANEL_AGENT: tcp:host.docker.internal:7701
+  TRACEPANEL_CONSOLE_URL: http://host.docker.internal:7702/
+  TRACEPANEL_AGENT_TOKEN: ${TRACEPANEL_AGENT_TOKEN:?run with TRACEPANEL_AGENT_TOKEN=$(cat .tracepanel/agent.token)}
+```
+
+A store mounted into the container gives the SDK its `agent.token` too.
+
 ## Settings
 
 The same environment variables as the other Tracepanel SDKs:
@@ -391,6 +407,7 @@ The same environment variables as the other Tracepanel SDKs:
 | `TRACEPANEL_DIR` | `.tracepanel` | the project's store, where the agent keeps the traces |
 | `TRACEPANEL_AGENT_BIN` | the one the SDK downloads | the agent to start, such as a build of your own |
 | `TRACEPANEL_AGENT` | `auto` | an agent elsewhere (`tcp:host:port`), never started |
+| `TRACEPANEL_AGENT_TOKEN` | the store's `agent.token` | the token an agent on another machine asks for; set it in the environment, never commit it |
 | `TRACEPANEL_CACHE_DIR` | `~/.cache/tracepanel` | where the downloaded agent is kept |
 | `TRACEPANEL_NPM_REGISTRY` | npm's `registry` setting, else `https://registry.npmjs.org/` | the npm registry the agent is downloaded from, a login in its URL (`https://user:token@npm.corp.example/`) |
 | `HTTPS_PROXY`, `NO_PROXY` | the JVM's proxy | the proxy for the agent's download, and the hosts it skips |

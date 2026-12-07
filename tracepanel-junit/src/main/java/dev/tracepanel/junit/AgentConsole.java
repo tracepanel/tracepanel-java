@@ -22,9 +22,12 @@ final class AgentConsole {
     private static final long POLL_MS = 10;
 
     final String url;
+    // What an agent on another machine asks of its callers (TRACEPANEL_AGENT_TOKEN), or null.
+    private final String token;
 
-    AgentConsole(String url) {
+    AgentConsole(String url, String token) {
         this.url = url.endsWith("/") ? url : url + "/";
+        this.token = token;
     }
 
     static String traceUrl(String console, String traceId) {
@@ -32,10 +35,10 @@ final class AgentConsole {
     }
 
     /** Whether it answers: what the tests read the findings from. */
-    static boolean answers(String url) {
+    static boolean answers(String url, String token) {
         if (url == null || url.isBlank()) return false;
         try {
-            HttpURLConnection connection = open(url.replaceAll("/+$", "") + "/api/traces?limit=1", 2000);
+            HttpURLConnection connection = open(url.replaceAll("/+$", "") + "/api/traces?limit=1", 2000, token);
             int status = connection.getResponseCode();
             connection.disconnect();
             return status == 200;
@@ -44,8 +47,9 @@ final class AgentConsole {
         }
     }
 
-    private static HttpURLConnection open(String address, int timeoutMs) throws IOException {
+    private static HttpURLConnection open(String address, int timeoutMs, String token) throws IOException {
         HttpURLConnection connection = (HttpURLConnection) URI.create(address).toURL().openConnection();
+        if (token != null) connection.setRequestProperty("Authorization", "Bearer " + token);
         connection.setConnectTimeout(timeoutMs);
         connection.setReadTimeout(timeoutMs);
         return connection;
@@ -55,7 +59,7 @@ final class AgentConsole {
     private Object get(String path) {
         String address = url + "api/" + path;
         try {
-            HttpURLConnection connection = open(address, (int) STORED_WAIT_MS);
+            HttpURLConnection connection = open(address, (int) STORED_WAIT_MS, token);
             int status = connection.getResponseCode();
             if (status == 404) return null;
             if (status != 200) throw new IllegalStateException("tracepanel: the agent's console answered " + status + " for " + address);

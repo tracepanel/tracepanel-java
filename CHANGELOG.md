@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Added
+
+- `TRACEPANEL_AGENT_TOKEN` (else the store's `agent.token`): sent to an agent
+  on another machine with the traces and to its console; a refusal is logged.
+
 ### Changed
 
 - The agent is downloaded from npm (or `TRACEPANEL_NPM_REGISTRY`, which now
